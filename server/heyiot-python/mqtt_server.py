@@ -43,6 +43,31 @@ logger = logging.getLogger(__name__)
 
 
 # ============================================================
+# 
+# ============================================================
+
+def process_data(data):
+    try:
+        sensor_data = data["decoded"]["payload"]
+
+        temperature = sensor_data.get("temperature")
+        humidity = sensor_data.get("humidity")
+
+        if temperature is not None:
+            logger.info(f"Temperature: {temperature} °C")
+        else:
+            logger.warning("Temperature data is missing")
+
+        if humidity is not None:
+            logger.info(f"Humidity: {humidity} %")
+        else:
+            logger.warning("Humidity data is missing")
+
+    except (KeyError, TypeError) as e:
+        logger.error(f"Unable to process received data: {e}")
+
+
+# ============================================================
 # MQTT CALLBACKS
 # ============================================================
 
@@ -79,9 +104,10 @@ def on_message(client, userdata, message):
             data = json.loads(payload)
 
             logger.info("Received JSON data:")
-            logger.info(json.dumps(data, indent=4, ensure_ascii=False))
+            # logger.info(json.dumps(data, indent=4, ensure_ascii=False))
 
             # Data processing can be implemented here
+            process_data(data)
 
         except json.JSONDecodeError:
             logger.info(f"Received raw payload: {payload}")
